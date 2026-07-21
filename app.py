@@ -6,377 +6,160 @@ st.set_page_config(
 )
 
 st.title("PROMPT LAB")
-st.subheader("AI Prompt Quality Evaluator for Tata Steel Professionals")
+st.subheader("AI Prompt Quality Evaluator")
 
-# FRAMEWORK
+# FRAMEWORK EXPLANATION
 st.markdown("""
 ## Enterprise Prompting Framework — RCTCF
 
-| Component | Meaning |
-|---|---|
-| Role | Define AI expertise |
-| Context | Business situation |
-| Task | What AI should do |
-| Constraints | Limits & focus areas |
-| Format | Output structure |
+| Component | Meaning | Example |
+|---|---|---|
+| **Role** | Define AI expertise | "Act as a data analyst..." |
+| **Context** | Business situation | "Our sales dropped 15% last quarter..." |
+| **Task** | What AI should do | "Analyze the root causes..." |
+| **Constraints** | Limits & focus areas | "Focus only on digital channels..." |
+| **Format** | Output structure | "Present as a table with columns..." |
 """)
 
-# SCENARIOS (FULL FORMAT 1–5)
-scenarios = {
-
-"Scenario 1 — Safety Incident Increase in Night Shift":
-"""
-Business Insight
-
-Near-miss safety incidents increased by 22% during night shifts in the Raw Materials division over the last 45 days.
-
-⸻
-
-Available Raw Data
-
-* Shift timing
-* Incident count
-* Overtime hours
-* Employee fatigue records
-* Supervisor roster
-* Safety audit findings
-
-⸻
-
-Business Objective
-
-Leadership wants:
-
-* Root cause analysis
-* Preventive actions
-* High-risk area identification
-
-⸻
-
-Learner Task
-
-Create an AI prompt using RCTCF framework.
-""",
-
-"Scenario 2 — Low Adoption of Digital Tools":
-"""
-Business Insight
-
-Maintenance teams are not regularly using newly launched digital inspection apps despite training completion.
-
-⸻
-
-Available Raw Data
-
-* App login frequency
-* Department-wise usage
-* Training attendance records
-* Employee age group
-* Shift details
-* User feedback
-
-⸻
-
-Business Objective
-
-Management wants:
-
-* Adoption barriers
-* Engagement strategies
-* Improvement roadmap
-
-⸻
-
-Learner Task
-
-Create an AI prompt using available data and business objective.
-""",
-
-"Scenario 3 — Decline in Training Engagement":
-"""
-Business Insight
-
-Mandatory compliance training completion dropped from 92% to 61% among contract workforce employees.
-
-⸻
-
-Available Raw Data
-
-* LMS completion reports
-* Department data
-* Language preferences
-* Attendance records
-* Shift schedules
-* Mobile usage data
-
-⸻
-
-Business Objective
-
-L&D team wants:
-
-* Root cause analysis
-* Engagement strategies
-* Completion improvement plan
-
-⸻
-
-Learner Task
-
-Convert business insight into structured AI prompt.
-""",
-
-"Scenario 4 — High Downtime in Equipment":
-"""
-Business Insight
-
-A critical conveyor system experienced repeated downtime during peak operational hours.
-
-⸻
-
-Available Raw Data
-
-* Maintenance logs
-* Breakdown frequency
-* Equipment age
-* Downtime duration
-* Spare part replacement history
-* Shift-wise production impact
-
-⸻
-
-Business Objective
-
-Operations leadership wants:
-
-* Root cause identification
-* Preventive maintenance strategy
-* Downtime reduction recommendations
-
-⸻
-
-Learner Task
-
-Build a structured AI prompt for operational analysis.
-""",
-
-"Scenario 5 — Employee Engagement Survey Drop":
-"""
-Business Insight
-
-Employee engagement scores reduced significantly after shift restructuring in one production department.
-
-⸻
-
-Available Raw Data
-
-* Engagement survey scores
-* Shift timing changes
-* Absenteeism trends
-* Employee feedback
-* Overtime records
-* Attrition data
-
-⸻
-
-Business Objective
-
-HR leadership wants:
-
-* Engagement gap analysis
-* Risk prediction
-* Corrective intervention plan
-
-⸻
-
-Learner Task
-
-Create a business-focused AI prompt.
-"""
-}
-
-# SELECT SCENARIO
-selected = st.selectbox(
-    "Choose Business Scenario",
-    list(scenarios.keys())
-)
-
-st.info(scenarios[selected])
+st.divider()
 
 # USER INPUT
+st.subheader("Enter Your Prompt")
+
 prompt = st.text_area(
-    "Write Your AI Prompt (RCTCF Framework)",
-    height=300
+    "Write your AI prompt using the RCTCF framework",
+    height=300,
+    placeholder="""Example:
+
+Role:
+Act as a financial analyst.
+
+Context:
+Our department overspent budget by 12% this quarter.
+
+Task:
+Identify spending categories causing the overrun.
+
+Constraints:
+Focus on discretionary expenses only.
+
+Format:
+Category | Amount | Recommendation
+"""
 )
 
 # EVALUATION
-if st.button("Evaluate Prompt"):
+if st.button("Evaluate Prompt", type="primary"):
 
-    score = 0
-    feedback = []
-    p = prompt.lower()
-
-    if "role:" in p:
-        score += 20
+    if not prompt.strip():
+        st.error("Please enter a prompt to evaluate.")
     else:
-        feedback.append("❌ Missing Role section")
+        score = 0
+        feedback = []
+        detected = []
+        p = prompt.lower()
 
-    if "context:" in p:
-        score += 20
-    else:
-        feedback.append("❌ Missing Context section")
+        # Check each component
+        if "role:" in p or "act as" in p:
+            score += 20
+            detected.append("✅ Role defined")
+        else:
+            feedback.append("❌ Missing Role — Define what expertise the AI should assume")
 
-    if "task:" in p:
-        score += 20
-    else:
-        feedback.append("❌ Missing Task section")
+        if "context:" in p or "background:" in p or "situation:" in p:
+            score += 20
+            detected.append("✅ Context provided")
+        else:
+            feedback.append("❌ Missing Context — Describe the business situation or problem")
 
-    if "constraints:" in p:
-        score += 20
-    else:
-        feedback.append("❌ Missing Constraints section")
+        if "task:" in p or "analyze" in p or "identify" in p or "create" in p or "generate" in p:
+            score += 20
+            detected.append("✅ Task specified")
+        else:
+            feedback.append("❌ Missing Task — State what you want the AI to do")
 
-    if "format:" in p:
-        score += 20
-    else:
-        feedback.append("❌ Missing Format section")
+        if "constraints:" in p or "focus on" in p or "limit" in p or "only" in p or "exclude" in p:
+            score += 20
+            detected.append("✅ Constraints included")
+        else:
+            feedback.append("❌ Missing Constraints — Add boundaries or focus areas")
 
-    st.metric("Prompt Quality Score", f"{score}/100")
+        if "format:" in p or "table" in p or "list" in p or "bullet" in p or "|" in p:
+            score += 20
+            detected.append("✅ Format specified")
+        else:
+            feedback.append("❌ Missing Format — Define how output should be structured")
 
-    if score == 100:
-        st.success("Excellent — Fully RCTCF compliant enterprise prompt.")
-    elif score >= 80:
-        st.warning("Good prompt — minor improvements needed.")
-    else:
-        st.error("Weak prompt — incomplete RCTCF structure.")
+        # Display results
+        col1, col2 = st.columns(2)
 
-    st.subheader("Gap Analysis")
+        with col1:
+            st.metric("Prompt Quality Score", f"{score}/100")
 
-    if feedback:
-        for f in feedback:
-            st.write(f)
-    else:
-        st.success("No structural gaps detected.")
+            if score == 100:
+                st.success("Excellent — Fully RCTCF compliant prompt")
+            elif score >= 80:
+                st.warning("Good prompt — minor improvements needed")
+            elif score >= 60:
+                st.warning("Fair prompt — several components missing")
+            else:
+                st.error("Weak prompt — needs significant improvement")
 
-    st.subheader("Improvement Suggestions")
+        with col2:
+            st.subheader("Components Detected")
+            for d in detected:
+                st.write(d)
 
-    suggestions = []
+        st.divider()
 
-    if "role:" not in p:
-        suggestions.append("- Define AI role clearly")
+        # Gap Analysis
+        if feedback:
+            st.subheader("Gap Analysis")
+            for f in feedback:
+                st.write(f)
 
-    if "context:" not in p:
-        suggestions.append("- Add business context")
+        # Improvement Suggestions
+        st.subheader("Improvement Suggestions")
 
-    if "task:" not in p:
-        suggestions.append("- Define task clearly")
+        suggestions = []
 
-    if "constraints:" not in p:
-        suggestions.append("- Add constraints")
+        if "role:" not in p and "act as" not in p:
+            suggestions.append("**Role:** Start with 'Act as a [specific expert]...' to set AI expertise")
 
-    if "format:" not in p:
-        suggestions.append("- Define output format")
+        if "context:" not in p and "background:" not in p and "situation:" not in p:
+            suggestions.append("**Context:** Add 'Context:' section describing your business situation with relevant data points")
 
-    if suggestions:
-        for s in suggestions:
-            st.write(s)
-    else:
-        st.success("Prompt is well structured.")
+        if "task:" not in p and "analyze" not in p and "identify" not in p:
+            suggestions.append("**Task:** Clearly state what action you want — analyze, identify, create, compare, etc.")
 
-    # PROFESSIONAL SOLUTIONS (AS REQUESTED)
-    st.subheader("Professional RCTCF Solution Prompt")
+        if "constraints:" not in p and "focus on" not in p and "only" not in p:
+            suggestions.append("**Constraints:** Add boundaries like 'Focus only on...' or 'Exclude...' to narrow scope")
 
-    solutions = {
+        if "format:" not in p and "table" not in p and "|" not in p:
+            suggestions.append("**Format:** Specify output structure — table, bullet points, numbered list, specific columns")
 
-    "Scenario 1 — Safety Incident Increase in Night Shift":
-    """
-Role:
-Act as an Industrial Safety Consultant.
+        if suggestions:
+            for s in suggestions:
+                st.write(s)
+        else:
+            st.success("Your prompt covers all RCTCF components.")
+
+        # Example improved prompt
+        if score < 100:
+            st.divider()
+            st.subheader("Template for Improvement")
+            st.code("""Role:
+Act as a [specific expert/consultant].
 
 Context:
-Near-miss incidents increased by 22% in night shifts in Raw Materials division.
+[Describe the business situation, include relevant data or metrics].
 
 Task:
-Analyze root causes of safety incidents.
+[State clearly what you want the AI to do].
 
 Constraints:
-Focus on fatigue, supervision gaps, and compliance issues.
+[Define focus areas, limitations, or exclusions].
 
 Format:
-Cause | Risk Impact | Preventive Action | Priority
-""",
-
-    "Scenario 2 — Low Adoption of Digital Tools":
-    """
-Role:
-Act as a Digital Transformation Consultant.
-
-Context:
-Maintenance teams are not using digital inspection apps.
-
-Task:
-Identify adoption barriers and propose improvements.
-
-Constraints:
-Consider workforce digital literacy differences.
-
-Format:
-Problem | Root Cause | Recommendation | Outcome
-""",
-
-    "Scenario 3 — Decline in Training Engagement":
-    """
-Role:
-Act as a Learning & Development Consultant.
-
-Context:
-Training completion dropped from 92% to 61%.
-
-Task:
-Analyze engagement drop and suggest interventions.
-
-Constraints:
-Focus on shift patterns and language barriers.
-
-Format:
-Issue | Analysis | Action Plan | Expected Impact
-""",
-
-    "Scenario 4 — High Downtime in Equipment":
-    """
-Role:
-Act as a Reliability Engineer.
-
-Context:
-Repeated conveyor system downtime affecting production.
-
-Task:
-Identify causes and suggest preventive maintenance.
-
-Constraints:
-Minimize shutdown time and cost impact.
-
-Format:
-Observation | Root Cause | Recommendation | Business Impact
-""",
-
-    "Scenario 5 — Employee Engagement Survey Drop":
-    """
-Role:
-Act as an HR Analytics Consultant.
-
-Context:
-Engagement dropped after shift restructuring.
-
-Task:
-Analyze engagement decline and recommend corrective actions.
-
-Constraints:
-Focus on communication and workload balance.
-
-Format:
-Issue | Cause | Recommendation | Impact
-"""
-    }
-
-    st.code(solutions[selected])
+[Specify output structure — table columns, list format, etc.]
+""")
